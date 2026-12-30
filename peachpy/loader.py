@@ -39,13 +39,13 @@ class Loader:
             # void* mmap(void* addr, size_t len, int prot, int flags, int fd, off_t offset)
             mmap_function = libc.mmap
             mmap_function.restype = ctypes.c_void_p
-            mmap_function.argtype = [ctypes.c_void_p, ctypes.c_size_t,
+            mmap_function.argtypes = [ctypes.c_void_p, ctypes.c_size_t,
                              ctypes.c_int, ctypes.c_int,
                              ctypes.c_int, ctypes.c_size_t]
             # int munmap(void* addr, size_t len)
             munmap_function = libc.munmap
             munmap_function.restype = ctypes.c_int
-            munmap_function.argtype = [ctypes.c_void_p, ctypes.c_size_t]
+            munmap_function.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
 
             def munmap(address, size):
                 munmap_result = munmap_function(ctypes.c_void_p(address), size)
@@ -58,7 +58,8 @@ class Loader:
                                          mmap.PROT_READ | mmap.PROT_WRITE | mmap.PROT_EXEC,
                                          mmap.MAP_ANON | mmap.MAP_PRIVATE,
                                          -1, 0)
-            if code_address == -1:
+            MAP_FAILED = ctypes.c_void_p(-1).value
+            if code_address == MAP_FAILED:
                 raise OSError("Failed to allocate memory for code segment")
             self.code_address = code_address
 
@@ -68,7 +69,7 @@ class Loader:
                                              mmap.PROT_READ | mmap.PROT_WRITE,
                                              mmap.MAP_ANON | mmap.MAP_PRIVATE,
                                              -1, 0)
-                if data_address == -1:
+                if data_address == MAP_FAILED:
                     raise OSError("Failed to allocate memory for data segment")
                 self.data_address = data_address
         elif osname == "win32":
